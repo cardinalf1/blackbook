@@ -1,17 +1,22 @@
 # Satmaxxing build
 
-Joins the Blackbook browser build (`Blackbook.html`) and the SAT revision book (`SAT_Revision_App.html`) into one offline file.
+Builds the Blackbook browser build with **Teach mode** into one offline file.
 
 ```
-python3 scripts/satmaxxing/build.py Blackbook.html SAT_Revision_App.html Satmaxxing.html
+python3 scripts/satmaxxing/build.py Blackbook.html SAT_Revision_App.html sims.js Satmaxxing.html [--desmos none|embedded|PATH]
 ```
 
-Neither input is in this repo, and neither is the output. The output embeds the Desmos API build, which carries an API key, so it stays out of git (rule 10).
+None of the inputs is in this repo, and neither is the output.
 
-What it does:
+## Desmos
 
-- **Dashboard fix for the browser build.** sql.js `export()` reopens the database on every autosave and drops the TEMP table `qmeta`, so the dashboard failed with "no such table: qmeta". The same fix is in `server/analytics.ts`. `build.py` also patches the compiled bundle, and stops counting `BEGIN`/`COMMIT`/`ROLLBACK` as writes that schedule a save.
-- **Size.** KaTeX fonts keep only woff2, and one gzipped Desmos copy is shared by Blackbook and the book (9.0 MB down to 4.9 MB).
-- **Bridge (`parent.js`, `book.js`).** A BOOK button (or the `B` key) opens the book as a full-screen layer. It is hidden during tests. Every explanation gets a "Read in the book" button for its skill code, and each book chapter shows the Blackbook record for its skills, with buttons that start a drill.
+By default (`--desmos none`) the file has no Desmos copy, so it carries no API key. Blackbook's own flow takes over: in Settings, each person enters their own free Desmos key (desmos.com/my-api) once and presses **Get offline copy**. Teach's calculator uses that same saved copy. `--desmos PATH` embeds a Desmos API script you downloaded with your key. `--desmos embedded` keeps the copy already in `Blackbook.html`. A file built either way contains a key, so it must not be committed or shared (rule 10).
 
-`build.py` patches exact, unique strings in a minified bundle and exits with an error if any of them is missing, so a new Blackbook build needs those anchors checked.
+## What it changes in the browser build
+
+- **Teach mode** (`teach.js`, `teach_data.py`, `teach.css`): "Teach me" on the home screen. Every skill code gets a lesson built from the revision book: the basics, each question type with step-by-step worked examples, simulations and try-it checks, then a recap. The last step starts a normal Blackbook drill on that skill, using real questions from your bank, so every answer lands in the dashboard and mistake log. After the drill, Teach shows your score for that set. A skill is marked learned once every step is read and the last set is at least 80% over 5 or more questions. The home view ranks skills by your accuracy, and explanations get a "Learn this in Teach" button.
+- **Dashboard fix:** sql.js `export()` drops the TEMP table `qmeta` (same fix as `server/analytics.ts`).
+- **Underlines and calculator drag:** the same fixes as `src/index.css` and `CalculatorPanel.tsx`, applied to the compiled bundle.
+- **Size:** KaTeX fonts keep only woff2, and the Desmos copy, when there is one, is stored gzipped.
+
+`build.py` patches exact, unique strings in a minified bundle and exits with an error if any of them is missing or appears more than once.
