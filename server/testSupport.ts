@@ -3,10 +3,11 @@
 
 import type { RawData } from '../src/services/analytics/brute';
 import { SqlAnalytics, toMetaRow } from './analytics';
+import type { SqlDb } from './sql';
 import { openSqlite } from './sqlNode';
 import { SqliteUserStore } from './userDb';
 
-export async function loadInto(raw: RawData): Promise<{ analytics: SqlAnalytics; store: SqliteUserStore }> {
+export async function loadInto(raw: RawData): Promise<{ analytics: SqlAnalytics; store: SqliteUserStore; db: SqlDb }> {
   const db = openSqlite(':memory:');
   const store = new SqliteUserStore(db);
   for (const s of raw.sessions) {
@@ -14,5 +15,5 @@ export async function loadInto(raw: RawData): Promise<{ analytics: SqlAnalytics;
   }
   for (let i = 0; i < raw.events.length; i += 5000) await store.appendEvents(raw.events.slice(i, i + 5000));
   const rows = raw.questions.map(toMetaRow);
-  return { analytics: new SqlAnalytics(db, { load: async () => ({ signature: 'test', rows }) }), store };
+  return { analytics: new SqlAnalytics(db, { load: async () => ({ signature: 'test', rows }) }), store, db };
 }
