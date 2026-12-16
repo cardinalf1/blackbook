@@ -22,9 +22,20 @@
 .bb-content table + p {
   margin-top: 0.75em;
 }
-.bb-content u {
+.bb-content u,
+.bb-content [role='region'][aria-label='Referenced Content'] {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* The question bank marks the underlined part of a passage as a "Referenced Content" region,
+   usually with no <u> inside it. */
+
+/* While the calculator is dragged or resized, iframes must not take the pointer. */
+html.calc-dragging iframe {
+  pointer-events: none;
+}
+html.calc-dragging {
+  user-select: none;
 }
 .bb-content .italic {
   font-style: italic;
