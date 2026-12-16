@@ -169,10 +169,15 @@ export class SqlAnalytics implements AnalyticsStore {
     private readonly meta: MetaSource,
   ) {}
 
-  /** Copies question facts into `qmeta` when the bank has changed since the last request. */
+  /**
+   * Copies question facts into `qmeta` when the bank has changed since the last request, or when
+   * the table is gone. TEMP tables live only as long as the connection: the browser build's sql.js
+   * database is exported on every autosave, which reopens it and drops `qmeta`, and the dashboard
+   * then failed with "no such table: qmeta" while the bank signature still matched.
+   */
   private async ready(): Promise<void> {
     const { signature, rows } = await this.meta.load();
-    if (signature === this.signature) return;
+    if (signature === this.signature && this.hasMeta()) return;
     const db = this.db;
     db.exec('BEGIN');
     try {
@@ -194,6 +199,10 @@ export class SqlAnalytics implements AnalyticsStore {
       throw e;
     }
     this.signature = signature;
+  }
+
+  private hasMeta(): boolean {
+    return this.db.all<{ name: string }>(`SELECT name FROM temp.sqlite_master WHERE type = 'table' AND name = 'qmeta'`).length > 0;
   }
 
   async overview(f: AnalyticsFilter): Promise<OverviewSummary> {

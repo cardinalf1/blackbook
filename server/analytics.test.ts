@@ -91,3 +91,14 @@ describe('SQL analytics agree with the brute-force recomputation', () => {
     expect(t.baselines.some((b) => b.mode === 'exam')).toBe(true);
   });
 });
+
+describe('the qmeta table', () => {
+  it('is rebuilt when the connection loses it (sql.js export reopens the database)', async () => {
+    const raw = synthData({ seed: 11, attempts: 200, events: 500, orphanQuestions: 0 });
+    const { analytics, db } = await loadInto(raw);
+    const f = DEFAULT_ANALYTICS_FILTER;
+    const before = await analytics.skills(f);
+    db.exec('DROP TABLE temp.qmeta');
+    expect(await analytics.skills(f)).toEqual(before);
+  });
+});
