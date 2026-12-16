@@ -1,10 +1,18 @@
-#smx-pill{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;gap:8px;align-items:center;font:600 12px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:#FAFAFA;background:#000;border:1px solid #3f3f46;border-radius:2px;padding:10px 14px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-#smx-pill:hover,#smx-pill:focus-visible{border-color:#FAFAFA;outline:none}
-#smx-pill[hidden]{display:none}
-#smx-book{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483001;background:#fff}
-#smx-book[hidden]{display:none}
-#smx-wait{position:fixed;inset:0;z-index:2147483002;display:grid;place-items:center;background:#0A0A0C;color:#FAFAFA;font:600 13px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em}
-html.smx-open,html.smx-open body{overflow:hidden}
+/* underlined text in Reading and Writing questions: the bank marks it as a referenced-content region */
+.bb-content [role=region][aria-label="Referenced Content"]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+/* while a calculator is dragged, iframes must not swallow the pointer */
+html.smx-dragging,html.smx-dragging *{user-select:none!important;-webkit-user-select:none!important}
+html.smx-dragging iframe{pointer-events:none!important}
 .smx-booklink{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.smx-booklink button{font:600 11px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-align:left;color:#FAFAFA;background:#000;border:1px solid #3f3f46;border-radius:2px;padding:8px 10px;cursor:pointer}
+.smx-booklink button{font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-align:left;color:#FAFAFA;background:#000;border:1px solid #3f3f46;border-radius:2px;padding:8px 10px;cursor:pointer}
 .smx-booklink button:hover,.smx-booklink button:focus-visible{border-color:#FAFAFA;outline:none}
+/* Teach's Desmos popout */
+.smx-dz{position:fixed;left:0;top:0;z-index:60;display:flex;flex-direction:column;background:#0A0A0C;border:1px solid #27272A;border-radius:2px;box-shadow:0 20px 50px rgba(0,0,0,.6);overflow:hidden;will-change:transform}
+.smx-dz[hidden]{display:none}
+.smx-dz-h{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 12px;background:#000;border-bottom:1px solid #27272A;cursor:move;touch-action:none;user-select:none;font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;color:#a1a1aa}
+.smx-dz-t{flex:1}
+.smx-dz-h button{font:600 11px ui-monospace,monospace;color:#FAFAFA;background:#000;border:1px solid #27272A;border-radius:2px;padding:5px 8px;cursor:pointer}
+.smx-dz-h button:hover{border-color:#FAFAFA}
+.smx-dz-c{flex:1;min-height:0;background:#fff}
+.smx-dz-msg{margin:0;padding:16px;font:13px/1.5 system-ui,sans-serif;color:#FAFAFA;background:#0A0A0C;height:100%}
+.smx-dz-rs{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#71717a 50%,#71717a 60%,transparent 60%,transparent 70%,#71717a 70%,#71717a 80%,transparent 80%)}
