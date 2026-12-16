@@ -194,6 +194,41 @@ describe('CalculatorPanel', () => {
     });
   });
 
+  it('dragging the top bar moves the panel, and iframes ignore the pointer only while it drags', async () => {
+    const onRectChange = vi.fn();
+    await act(async () => {
+      root?.render(<CalculatorPanel {...createProps({ rect: defaultRect, onRectChange })} />);
+    });
+    const bar = container.querySelector('[aria-label="Calculator mode"]')?.parentElement as HTMLElement | null;
+    expect(bar).not.toBeNull();
+    const ptr = (type: string, x: number, y: number) =>
+      new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y });
+
+    await act(async () => {
+      bar?.dispatchEvent(ptr('pointerdown', 200, 130));
+    });
+    expect(document.documentElement.classList.contains('calc-dragging')).toBe(true);
+    await act(async () => {
+      window.dispatchEvent(ptr('pointermove', 230, 150));
+    });
+    expect(onRectChange).toHaveBeenLastCalledWith({ ...defaultRect, x: defaultRect.x + 30, y: defaultRect.y + 20 });
+    await act(async () => {
+      window.dispatchEvent(ptr('pointerup', 230, 150));
+    });
+    expect(document.documentElement.classList.contains('calc-dragging')).toBe(false);
+  });
+
+  it('pressing a button in the top bar does not start a drag', async () => {
+    await act(async () => {
+      root?.render(<CalculatorPanel {...createProps()} />);
+    });
+    const graphing = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Graphing');
+    await act(async () => {
+      graphing?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 10, clientY: 10 }));
+    });
+    expect(document.documentElement.classList.contains('calc-dragging')).toBe(false);
+  });
+
   it('close calls onClose', async () => {
     const onClose = vi.fn();
 

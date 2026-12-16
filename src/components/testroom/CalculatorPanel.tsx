@@ -111,10 +111,13 @@ export function CalculatorPanel({
     }
   }, [rect.width, rect.height]);
 
-  // Move drag handlers
-  const handleMovePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+  // Move drag handlers. The whole top bar drags, like the test's own calculator. While a drag
+  // runs, iframes ignore the pointer (see `html.calc-dragging` in index.css): otherwise the
+  // Desmos iframe swallows pointermove and pointerup as soon as the cursor crosses it.
+  const handleMovePointerDown = (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
+    document.documentElement.classList.add('calc-dragging');
     const startX = e.clientX;
     const startY = e.clientY;
     const initialRect = rectRef.current;
@@ -133,12 +136,15 @@ export function CalculatorPanel({
     };
 
     const onPointerUp = () => {
+      document.documentElement.classList.remove('calc-dragging');
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
     };
 
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
   };
 
   const handleMoveKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -166,6 +172,7 @@ export function CalculatorPanel({
   const handleResizePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
+    document.documentElement.classList.add('calc-dragging');
     const startX = e.clientX;
     const startY = e.clientY;
     const initialRect = rectRef.current;
@@ -183,12 +190,15 @@ export function CalculatorPanel({
     };
 
     const onPointerUp = () => {
+      document.documentElement.classList.remove('calc-dragging');
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
     };
 
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
   };
 
   const handleResizeKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -224,7 +234,13 @@ export function CalculatorPanel({
       }}
     >
       {/* Top bar */}
-      <div className="flex h-10 items-center justify-between border-b border-[#27272A] bg-black px-2 select-none">
+      <div
+        className="flex h-10 items-center justify-between border-b border-[#27272A] bg-black px-2 select-none cursor-move touch-none"
+        onPointerDown={(e) => {
+          if (e.target instanceof Element && e.target.closest('button')) return;
+          handleMovePointerDown(e);
+        }}
+      >
         {/* Segmented switch */}
         <div className="inline-flex rounded-[2px] border border-[#27272A] bg-black p-0.5" role="group" aria-label="Calculator mode">
           <button
